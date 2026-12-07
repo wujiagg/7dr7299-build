@@ -1,0 +1,55 @@
+
+#!/bin/sh
+# TL-7DR7299 Network Initialization
+# PPPoE + IPv6-PD
+
+LOG="/tmp/7dr7299-network-init.log"
+exec >> "$LOG" 2>&1
+
+echo "=== 7DR7299 Network Init ==="
+
+# 1. LAN IPv4
+uci set network.lan.proto='static'
+uci set network.lan.ipaddr='192.168.8.1'
+uci set network.lan.netmask='255.255.255.0'
+
+# 2. LAN IPv6 delegation
+uci set network.lan.ip6assign='64'
+
+# 3. WAN PPPoE
+# 保留原有 WAN 物理设备映射
+uci set network.wan.proto='pppoe'
+uci set network.wan.ipv6='1'
+uci set network.wan.mtu='1492'
+
+# 不在公开固件中写入账号密码
+uci set network.wan.username=''
+uci set network.wan.password=''
+
+# 4. WAN6 DHCPv6 client
+uci -q delete network.wan6
+uci set network.wan6='interface'
+uci set network.wan6.proto='dhcpv6'
+uci set network.wan6.device='@wan'
+uci set network.wan6.reqaddress='try'
+uci set network.wan6.reqprefix='auto'
+uci set network.wan6.norelease='1'
+
+# 5. IPv4 DHCP server
+uci set dhcp.lan.start='20'
+uci set dhcp.lan.limit='201'
+uci set dhcp.lan.leasetime='12h'
+
+# 6. IPv6 RA / DHCPv6
+uci set dhcp.lan.ra='server'
+uci set dhcp.lan.dhcpv6='server'
+uci set dhcp.lan.ra_slaac='1'
+uci set dhcp.lan.ra_default='1'
+
+# 7. Commit
+uci commit network
+uci commit dhcp
+
+echo "=== Network Init Complete ==="
+
+exit 0
