@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# TL-7DR7299 LAN管理地址定制
+
+uci set network.lan.ipaddr='192.168.8.1'
+uci set network.lan.netmask='255.255.255.0'
+
+# DHCP地址池
+uci set dhcp.lan.start='20'
+uci set dhcp.lan.limit='201'
+uci set dhcp.lan.leasetime='12h'
+
+# 保存配置
+uci commit network
+uci commit dhcp
+
+exit 0
