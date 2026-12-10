@@ -98,6 +98,19 @@ fi
 
 popd >/dev/null
 
+# luci-app-easytier
+echo "=== Add EasyTier feed ==="
+pushd "${OPENWRT_DIR}" >/dev/null
+
+if ! grep -qE '^src-git[[:space:]]+easytier' feeds.conf 2>/dev/null; then
+  echo 'src-git easytier https://github.com/EasyTier/luci-app-easytier.git' >> feeds.conf
+fi
+
+./scripts/feeds update easytier
+./scripts/feeds install -p easytier luci-app-easytier
+
+popd >/dev/null
+
 echo "=== [3/5] Install custom rootfs overlay (umask 022) ==="
 if [[ -d "${REPO_ROOT}/files" ]]; then
   umask 022
