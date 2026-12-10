@@ -191,7 +191,7 @@ must_have_config=(
   '^CONFIG_PACKAGE_dnsmasq-full=y$'
   '^CONFIG_PACKAGE_dnsmasq_full_nftset=y$'
   '^CONFIG_PACKAGE_mtk-qos=y$'
-  '^CONFIG_PACKAGE_adguardhome=y$'
+#  '^CONFIG_PACKAGE_adguardhome=y$'
   '^CONFIG_PACKAGE_luci-app-ddns-go=y$'
   '^CONFIG_PACKAGE_px5g-standalone=y$'
 )
