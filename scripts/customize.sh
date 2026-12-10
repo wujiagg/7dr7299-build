@@ -128,6 +128,18 @@ if [[ -d "${REPO_ROOT}/files" ]]; then
   fi
 fi
 
+# 用环境变量注入 PPPoE 账号密码（Actions Secrets 或本地 export）
+if [[ -n "${PPPOE_USERNAME:-}" && -n "${PPPOE_PASSWORD:-}" ]]; then
+  NET_SCRIPT="${OPENWRT_DIR}/files/etc/uci-defaults/zzz-7dr7299-network"
+  if [[ -f "${NET_SCRIPT}" ]]; then
+    sed -i "s|uci set network.wan.username=''|uci set network.wan.username='${PPPOE_USERNAME}'|" "${NET_SCRIPT}"
+    sed -i "s|uci set network.wan.password=''|uci set network.wan.password='${PPPOE_PASSWORD}'|" "${NET_SCRIPT}"
+    echo "PPPoE credentials injected into uci-defaults"
+  else
+    echo "WARN: ${NET_SCRIPT} not found, skip PPPoE inject" >&2
+  fi
+fi
+
 echo "=== [4/5] Prepare .config (PROXY_SUITE=${PROXY_SUITE}, USE_NEW_FW=${USE_NEW_FW}) ==="
 cp "${REPO_ROOT}/configs/tl-7dr7299-v1.config" "${OPENWRT_DIR}/.config"
 
