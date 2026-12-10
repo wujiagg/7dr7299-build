@@ -114,6 +114,9 @@ jobs:
           ./scripts/feeds install -a
 
       - name: Apply 7DR7299 patches, overlay, and defconfig
+        env:
+          PPPOE_USERNAME: ${{ secrets.PPPOE_USERNAME }}
+          PPPOE_PASSWORD: ${{ secrets.PPPOE_PASSWORD }}
         run: |
           chmod +x scripts/customize.sh
           ./scripts/customize.sh "${PWD}/openwrt"
