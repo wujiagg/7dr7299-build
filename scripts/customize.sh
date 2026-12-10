@@ -84,6 +84,20 @@ if [[ "${PROXY_SUITE}" == "passwall" || "${PROXY_SUITE}" == "both" ]]; then
   node "${REPO_ROOT}/scripts/fix-passwall-rule-update.cjs" "${passwall_controllers[0]}"
 fi
 
+echo "=== [2.5/5] Add Vantage feed ==="
+pushd "${OPENWRT_DIR}" >/dev/null
+
+# 添加 Vantage 官方 feed（建议锁定到稳定 tag，例如 v1.3.3）
+if ! grep -q 'src-git vantage' feeds.conf 2>/dev/null; then
+  echo 'src-git vantage https://github.com/anothaDev/luci-theme-vantage.git;v1.3.3' >> feeds.conf
+fi
+
+./scripts/feeds update vantage
+./scripts/feeds install -p vantage luci-theme-vantage luci-app-vantage \
+  luci-i18n-vantage-zh-cn luci-i18n-vantage-theme-zh-cn
+
+popd >/dev/null
+
 echo "=== [3/5] Install custom rootfs overlay (umask 022) ==="
 if [[ -d "${REPO_ROOT}/files" ]]; then
   umask 022
