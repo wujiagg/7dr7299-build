@@ -56,7 +56,8 @@ for patch in \
   012-userspace-fix-rps-hotplug-qos-turboacc-mtwifi-luci.patch \
   013-kernel-fix-wo-recovery-and-sta-accounting.patch \
   014-mtwifi-validate-hnat-and-stop-credential-logging.patch \
-  015-kernel-swconfig-leds-skip-down-port-stats.patch; do
+  015-kernel-swconfig-leds-skip-down-port-stats.patch \
+  016-mtk-eth-dbg-priv-ioctl-cap.patch; do
   echo "Applying ${patch} ..."
   git apply --check "${REPO_ROOT}/patches/${patch}"
   git apply "${REPO_ROOT}/patches/${patch}"

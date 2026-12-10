@@ -47,11 +47,11 @@ function fixture(options = {}) {
 			return argv[0].endsWith('mtk-qos') && options.failQos ? 1 : 0;
 		}
 	};
-	const run = new Function('fs', 'utils', 'getenv', 'trim', 'length', 'sleep', 'die', 'require', 'type', 'match', 'int',
+	const run = new Function('fs', 'utils', 'getenv', 'trim', 'length', 'sleep', 'die', 'require', 'type', 'match', 'int', 'hex',
 		helpers + '\nreturn run_with_hwifi_hnat_quiesce;')(
 		filesystem, utils, () => null, s => s.trim(), s => s.length, () => {}, err => { throw new Error(err); },
 		() => ({ cursor: () => ({ get: () => null }) }), v => (typeof v === 'boolean' ? 'bool' : typeof v),
-		(s, re) => re.exec(s), v => Number.parseInt(v, 0));
+		(s, re) => re.exec(s), v => Number.parseInt(v, 10), v => Number.parseInt(v, 16));
 	return { run, events, whnatWrites, enabled: () => enabled };
 }
 
@@ -96,9 +96,12 @@ test('a previously disabled HNAT hook stays disabled', () => {
 });
 
 test('restore re-registers UP wireless interfaces into whnat_interface', () => {
-	const { run, whnatWrites } = fixture();
+	const { run, whnatWrites } = fixture({
+		netdevs: ['eth0', 'ra0', 'rai0', 'rax0', 'apcli0', 'apclii0'],
+		netFlags: { eth0: '0x1003', ra0: '0x1002', rai0: '0x1303', rax0: '1', apcli0: '0', apclii0: null }
+	});
 	run(() => {});
-	assert.deepEqual(whnatWrites, ['rai0 1']);
+	assert.deepEqual(whnatWrites, ['rai0 1', 'rax0 1']);
 });
 
 test('wireless credentials are not dumped to a diagnostic file', () => {

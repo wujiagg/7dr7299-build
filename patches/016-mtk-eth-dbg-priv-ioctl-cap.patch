@@ -1,0 +1,25 @@
+diff --git a/target/linux/mediatek/vendor-files-6.6/drivers/net/ethernet/mediatek/mtk_eth_dbg.c b/target/linux/mediatek/vendor-files-6.6/drivers/net/ethernet/mediatek/mtk_eth_dbg.c
+--- a/target/linux/mediatek/vendor-files-6.6/drivers/net/ethernet/mediatek/mtk_eth_dbg.c
++++ b/target/linux/mediatek/vendor-files-6.6/drivers/net/ethernet/mediatek/mtk_eth_dbg.c
+@@ -22,6 +22,7 @@
+ #include <linux/dma-mapping.h>
+ #include <linux/netdevice.h>
+ #include <linux/ctype.h>
++#include <linux/capability.h>
+ #include <linux/debugfs.h>
+ #include <linux/of_mdio.h>
+ #include <linux/of_address.h>
+@@ -1008,6 +1009,13 @@ int mtk_do_priv_ioctl(struct net_device *dev, struct ifreq *ifr, int cmd)
+ 	struct mtk_esw_reg reg;
+ 	u16 val;
+ 
++	/* SIOCDEVPRIVATE is not capability-checked by dev_ioctl(). */
++	if (!ns_capable(dev_net(dev)->user_ns, CAP_NET_ADMIN))
++		return -EPERM;
++
++	if (!ifr->ifr_data)
++		return -EINVAL;
++
+ 	switch (cmd) {
+ 	case MTKETH_MII_READ:
+ 		if (copy_from_user(&mii, ifr->ifr_data, sizeof(mii)))
